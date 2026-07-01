@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Las Aventuras del Robot Tito - Poderes de Word</title>
+<style>
+    body{
+        margin:0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg,#dff6ff,#fff2cc);
+        color:#203040;
+        text-align:center;
+    }
+    .screen{
+        display:none;
+        min-height:100vh;
+        padding:30px;
+        box-sizing:border-box;
+    }
+    .active{display:block;}
+    h1{font-size:42px;margin:15px;}
+    h2{font-size:34px;color:#24527a;}
+    p{font-size:24px;}
+    .robot{
+        font-size:95px;
+        margin:10px;
+        animation: bounce 1.4s infinite;
+    }
+    @keyframes bounce{
+        0%,100%{transform:translateY(0);}
+        50%{transform:translateY(-8px);}
+    }
+    .card{
+        background:white;
+        border-radius:25px;
+        padding:25px;
+        margin:20px auto;
+        max-width:900px;
+        box-shadow:0 8px 18px rgba(0,0,0,.15);
+    }
+    .sentence{
+        font-size:34px;
+        background:#f8f8f8;
+        border:4px dashed #7fb3d5;
+        border-radius:18px;
+        padding:20px;
+        margin:15px auto;
+        max-width:850px;
+    }
+    .btn{
+        font-size:26px;
+        padding:18px 28px;
+        margin:12px;
+        border:none;
+        border-radius:18px;
+        cursor:pointer;
+        background:#ffffff;
+        box-shadow:0 5px 12px rgba(0,0,0,.18);
+        transition:.2s;
+    }
+    .btn:hover{
+        transform:scale(1.05);
+        background:#e8f7ff;
+    }
+    .big{
+        font-size:32px;
+        min-width:180px;
+    }
+    .stars{
+        font-size:32px;
+        margin:10px;
+        color:#f7b500;
+    }
+    .feedback{
+        font-size:30px;
+        font-weight:bold;
+        min-height:45px;
+        margin-top:15px;
+    }
+    .correct{color:#168039;}
+    .wrong{color:#c0392b;}
+    .orange{color:orange;}
+    .blue{color:blue;}
+    .red{color:red;}
+    .green{color:green;}
+    .yellow{color:#d8a600;}
+    .algerian{font-family: Georgia, serif; letter-spacing:2px;}
+    .small-note{font-size:18px;color:#455;}
+    .pieces{
+        font-size:55px;
+        margin:15px;
+    }
+    .dropzone{
+        display:inline-block;
+        background:#fff;
+        min-width:190px;
+        min-height:70px;
+        border:4px dashed #777;
+        border-radius:20px;
+        margin:10px;
+        padding:12px;
+        vertical-align:top;
+        font-size:24px;
+    }
+    .drag{
+        display:inline-block;
+        background:#fff;
+        border:3px solid #2e86c1;
+        border-radius:18px;
+        padding:15px 20px;
+        margin:10px;
+        font-size:26px;
+        cursor:grab;
+        box-shadow:0 5px 10px rgba(0,0,0,.15);
+    }
+    .mode{
+        border:4px solid #f4d03f;
+    }
+    .footer{
+        margin-top:20px;
+        font-size:18px;
+    }
+    .diploma-input{
+        font-size:26px;
+        padding:12px 16px;
+        border:3px solid #7fb3d5;
+        border-radius:12px;
+        margin:8px;
+        width:360px;
+        max-width:85%;
+        text-align:center;
+    }
+    @media print{
+        button{display:none !important;}
+        body{background:white;}
+        .screen{padding:10px;}
+        .card{box-shadow:none;border:3px solid #24527a;}
+    }
+</style>
+</head>
+<body>
+
+<div id="intro" class="screen active">
+    <div class="robot">🤖</div>
+    <h1>Las Aventuras del Robot Tito</h1>
+    <h2>Misión: Recuperar los Poderes de Word</h2>
+    <div class="card">
+        <p>Una tormenta digital borró los formatos del texto.</p>
+        <p>Ayuda a Tito a recuperar los poderes: colores, negrita, cursiva y subrayado.</p>
+        <button class="btn big" onclick="startGame()">Iniciar misión ⭐</button>
+        <button class="btn big" onclick="showAdapted()">Ruta fácil 👦</button>
+    </div>
+    <p class="small-note">Docente: Cindy Mena Arias</p>
+</div>
+
+<div id="game" class="screen">
+    <div class="stars" id="stars">⭐ 0</div>
+    <div class="robot" id="robot">🤖</div>
+    <h2 id="levelTitle">Nivel</h2>
+    <div class="card">
+        <p id="instruction">Observa la oración y elige la respuesta correcta.</p>
+        <div id="sentence" class="sentence"></div>
+        <div id="options"></div>
+        <div id="feedback" class="feedback"></div>
+    </div>
+</div>
+
+<div id="build" class="screen">
+    <h1>🧩 Construyamos a Tito</h1>
+    <div class="card">
+        <p>Por cada poder recuperado ganaste una pieza del robot.</p>
+        <div class="pieces" id="pieces">🤖</div>
+        <button class="btn big" onclick="nextBuild()">Continuar</button>
+    </div>
+</div>
+
+<div id="dragGame" class="screen">
+    <h1>Laboratorio secreto</h1>
+    <div class="robot">🤖</div>
+    <div class="card mode">
+        <p>Arrastra cada poder hacia su caja.</p>
+        <div>
+            <span class="drag" draggable="true" data-answer="color">🎨 Color</span>
+            <span class="drag" draggable="true" data-answer="negrita">🔨 Negrita</span>
+            <span class="drag" draggable="true" data-answer="cursiva">✏️ Cursiva</span>
+            <span class="drag" draggable="true" data-answer="subrayado">📏 Subrayado</span>
+        </div>
+        <div>
+            <div class="dropzone" data-target="color">Texto azul</div>
+            <div class="dropzone" data-target="negrita"><b>Texto fuerte</b></div>
+            <div class="dropzone" data-target="cursiva"><i>Texto inclinado</i></div>
+            <div class="dropzone" data-target="subrayado"><u>Texto con línea</u></div>
+        </div>
+        <div id="dragFeedback" class="feedback"></div>
+        <button class="btn big" onclick="showEnd()">Terminar misión 🏆</button>
+    </div>
+</div>
+
+<div id="adapted" class="screen">
+    <h1>Ruta fácil de Tito</h1>
+    <div class="robot">🤖</div>
+    <div class="card mode">
+        <p>Para estudiantes que necesitan más apoyo visual.</p>
+        <p>El docente puede leer la pregunta. El estudiante toca o arrastra la opción grande.</p>
+        <button class="btn big" onclick="adaptQuestion(0)">Comenzar ruta fácil ⭐</button>
+    </div>
+</div>
+
+<div id="adaptPlay" class="screen">
+    <div class="stars" id="adaptStars">⭐ 0</div>
+    <div class="robot">🤖</div>
+    <h2>Ruta fácil</h2>
+    <div class="card">
+        <p id="adaptPrompt"></p>
+        <div id="adaptOptions"></div>
+        <div id="adaptFeedback" class="feedback"></div>
+    </div>
+</div>
+
+<div id="end" class="screen">
+    <div class="robot">🤖🏆</div>
+    <h1>¡Misión cumplida!</h1>
+    <div class="card">
+        <h2>Diploma de Héroe Digital</h2>
+        <p>Este estudiante ayudó al Robot Tito a recuperar los poderes de Word.</p>
+
+        <p><b>Nombre:</b></p>
+        <input class="diploma-input" id="studentName" type="text" placeholder="Escribe tu nombre aquí">
+
+        <p><b>Fecha:</b></p>
+        <input class="diploma-input" id="dateInput" type="text">
+
+        <br>
+        <button class="btn big" onclick="window.print()">Imprimir diploma</button>
+        <button class="btn big" onclick="location.reload()">Jugar otra vez</button>
+    </div>
+</div>
+
+<script>
+let score = 0;
+let current = 0;
+const questions = [
+    {
+        title:"Nivel 1: Poder Naranja",
+        text:"El robot Tito llegó a la escuela.",
+        className:"orange",
+        options:["🟧 Naranja","🔵 Azul","🔴 Rojo"],
+        answer:"🟧 Naranja",
+        clue:"Busca el color de la oración."
+    },
+    {
+        title:"Nivel 2: Poder Azul",
+        text:"Traía una mochila llena de luces.",
+        className:"blue",
+        options:["🔵 Azul","🟢 Verde","🟡 Amarillo"],
+        answer:"🔵 Azul",
+        clue:"Mira el color de las letras."
+    },
+    {
+        title:"Nivel 3: Martillo de Negrita",
+        text:"Los niños le enseñaron a escribir su nombre.",
+        className:"",
+        style:"font-weight:bold;",
+        options:["🔨 Negrita","✏️ Cursiva","📏 Subrayado"],
+        answer:"🔨 Negrita",
+        clue:"Las letras se ven más gruesas."
+    },
+    {
+        title:"Nivel 4: Lápiz de Cursiva",
+        text:"Tito dibujó una estrella en la pantalla.",
+        className:"",
+        style:"font-style:italic;",
+        options:["✏️ Cursiva","🔨 Negrita","📏 Subrayado"],
+        answer:"✏️ Cursiva",
+        clue:"Las letras están inclinadas."
+    },
+    {
+        title:"Nivel 5: Regla de Subrayado",
+        text:"Todos aplaudieron y siguieron trabajando.",
+        className:"yellow",
+        style:"font-weight:bold;text-decoration:underline;",
+        options:["📏 Subrayado","✏️ Cursiva","🔵 Azul"],
+        answer:"📏 Subrayado",
+        clue:"Tiene una línea debajo."
+    }
+];
+
+function show(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+function startGame(){
+    score=0; current=0;
+    show("game");
+    renderQuestion();
+}
+function renderQuestion(){
+    const q=questions[current];
+    document.getElementById("stars").innerText="⭐ " + score;
+    document.getElementById("robot").innerText="🤖";
+    document.getElementById("levelTitle").innerText=q.title;
+    document.getElementById("instruction").innerText=q.clue;
+    const sent=document.getElementById("sentence");
+    sent.className="sentence " + (q.className || "");
+    sent.style="";
+    if(q.style){ sent.setAttribute("style", q.style); }
+    sent.innerText=q.text;
+    const opts=document.getElementById("options");
+    opts.innerHTML="";
+    q.options.forEach(op=>{
+        const b=document.createElement("button");
+        b.className="btn big";
+        b.innerText=op;
+        b.onclick=()=>check(op);
+        opts.appendChild(b);
+    });
+    document.getElementById("feedback").innerText="";
+}
+function check(op){
+    const q=questions[current];
+    const fb=document.getElementById("feedback");
+    if(op===q.answer){
+        score++;
+        document.getElementById("stars").innerText="⭐ " + score;
+        document.getElementById("robot").innerText="🤖✨";
+        fb.className="feedback correct";
+        fb.innerText="¡Muy bien! Recuperaste un poder.";
+        setTimeout(()=>{
+            current++;
+            if(current>=questions.length){ showBuild(); }
+            else{ renderQuestion(); }
+        },900);
+    }else{
+        fb.className="feedback wrong";
+        fb.innerText="Inténtalo otra vez. Tito te da una pista: " + q.clue;
+    }
+}
+function showBuild(){
+    show("build");
+    document.getElementById("pieces").innerText="🤖 ⭐ ⭐ ⭐ ⭐ ⭐";
+}
+function nextBuild(){
+    show("dragGame");
+    setupDrag();
+}
+function setupDrag(){
+    let dragged=null;
+    document.querySelectorAll(".drag").forEach(item=>{
+        item.addEventListener("dragstart", e=>{
+            dragged=e.target.dataset.answer;
+        });
+    });
+    document.querySelectorAll(".dropzone").forEach(zone=>{
+        zone.addEventListener("dragover", e=>e.preventDefault());
+        zone.addEventListener("drop", e=>{
+            e.preventDefault();
+            if(dragged===zone.dataset.target){
+                zone.style.background="#d5f5e3";
+                zone.innerHTML=zone.innerHTML+" ✅";
+                document.getElementById("dragFeedback").className="feedback correct";
+                document.getElementById("dragFeedback").innerText="¡Correcto!";
+            }else{
+                document.getElementById("dragFeedback").className="feedback wrong";
+                document.getElementById("dragFeedback").innerText="Prueba con otro poder.";
+            }
+        });
+    });
+}
+function showEnd(){
+    show("end");
+    const dateBox = document.getElementById("dateInput");
+    if(dateBox && !dateBox.value){
+        const today = new Date();
+        const dd = String(today.getDate()).padStart(2,'0');
+        const mm = String(today.getMonth()+1).padStart(2,'0');
+        const yyyy = today.getFullYear();
+        dateBox.value = dd + "/" + mm + "/" + yyyy;
+    }
+    setTimeout(()=>{
+        const nameBox = document.getElementById("studentName");
+        if(nameBox){ nameBox.focus(); }
+    },200);
+}
+
+// Adapted route
+let adaptIndex=0;
+let adaptScore=0;
+const adapt = [
+    {prompt:"Toca el color naranja.", options:["🟧 Naranja","🔵 Azul"], answer:"🟧 Naranja"},
+    {prompt:"Toca el color azul.", options:["🔵 Azul","🟢 Verde"], answer:"🔵 Azul"},
+    {prompt:"Toca la negrita.", options:["🔨 Negrita","✏️ Cursiva"], answer:"🔨 Negrita"},
+    {prompt:"Toca el subrayado.", options:["📏 Subrayado","🔴 Rojo"], answer:"📏 Subrayado"}
+];
+function showAdapted(){ show("adapted"); }
+function adaptQuestion(i){
+    adaptIndex=i;
+    show("adaptPlay");
+    renderAdapt();
+}
+function renderAdapt(){
+    document.getElementById("adaptStars").innerText="⭐ " + adaptScore;
+    const q=adapt[adaptIndex];
+    document.getElementById("adaptPrompt").innerText=q.prompt;
+    const opts=document.getElementById("adaptOptions");
+    opts.innerHTML="";
+    q.options.forEach(op=>{
+        const b=document.createElement("button");
+        b.className="btn big";
+        b.innerText=op;
+        b.onclick=()=>checkAdapt(op);
+        opts.appendChild(b);
+    });
+    document.getElementById("adaptFeedback").innerText="";
+}
+function checkAdapt(op){
+    const q=adapt[adaptIndex];
+    const fb=document.getElementById("adaptFeedback");
+    if(op===q.answer){
+        adaptScore++;
+        document.getElementById("adaptStars").innerText="⭐ " + adaptScore;
+        fb.className="feedback correct";
+        fb.innerText="¡Excelente!";
+        setTimeout(()=>{
+            adaptIndex++;
+            if(adaptIndex>=adapt.length){ showEnd(); }
+            else{ renderAdapt(); }
+        },900);
+    }else{
+        fb.className="feedback wrong";
+        fb.innerText="Vamos de nuevo. Observa con calma.";
+    }
+}
+</script>
+</body>
+</html>
